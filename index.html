@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DEAD GRID // ARENA</title>
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body>
+  <div id="game-wrapper">
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- CAPA HUD EN COMBATE -->
+    <div id="hud-layer" class="hidden">
+      <div id="hud-boss-bar" class="hud-boss-bar hidden">
+        <div class="boss-bar-header">
+          <span class="boss-name" id="hud-boss-name">OVERLORD</span>
+          <span class="boss-phase" id="hud-boss-phase">FASE 1</span>
+        </div>
+        <div class="boss-hp-track">
+          <div id="hud-boss-hp-fill" class="boss-hp-fill"></div>
+        </div>
+      </div>
+      <div class="hud-top-row">
+        <div class="hud-vitals">
+          <div class="hp-bar-header">
+            <span class="hp-label"><span>✚</span> BLINDAJE / HP</span>
+            <span id="hud-hp-text">100 / 100</span>
+          </div>
+          <div class="hp-track">
+            <div id="hud-hp-fill" class="hp-fill"></div>
+          </div>
+          <div class="hud-economy-row">
+            <div class="stat-pill coin-text">
+              <span>🪙</span>
+              <span id="hud-coins">0</span>
+            </div>
+            <div class="stat-pill score-text">
+              <span>PTS:</span>
+              <span id="hud-score">0</span>
+            </div>
+            <div id="hud-combo-badge" class="combo-badge">x1.0</div>
+          </div>
+        </div>
+
+        <div class="hud-wave-box">
+          <div id="hud-wave-title" class="wave-title">OLEADA 1</div>
+          <div class="zombies-remaining">ZOMBIS RESTANTES: <span id="hud-zombies-left">0</span></div>
+        </div>
+
+        <div id="hud-mutator-badge" class="hud-mutator-badge hidden">
+          <span id="hud-mutator-icon"></span>
+          <span id="hud-mutator-name"></span>
+        </div>
+
+        <div class="hud-controls-top">
+          <button type="button" id="btn-mute" class="icon-btn" title="Silenciar / Activar Audio (M)">🔊</button>
+          <button type="button" id="btn-pause" class="icon-btn" title="Pausar Partida (P / ESC)">⏸</button>
+        </div>
+      </div>
+
+      <div class="hud-bottom-row">
+        <div id="hud-dash-box" class="hud-tactical-pill ready">
+          <span id="hud-dash-label">DASH [ESPACIO]</span>
+          <div class="mini-track">
+            <div id="hud-dash-fill" class="mini-fill"></div>
+          </div>
+        </div>
+
+        <div class="hud-ammo-box">
+          <div id="hud-ammo-pips" class="ammo-pips"></div>
+          <div id="hud-ammo-text" class="ammo-count">12 / 12</div>
+        </div>
+
+        <div id="hud-weapon-selector" class="hud-weapon-selector">
+          <div id="hud-weapon-slot-RIFLE" class="weapon-slot equipped" data-key="1">
+            <span class="weapon-slot-key">1</span>
+            <span class="weapon-slot-name">RIFLE</span>
+            <span class="weapon-slot-ammo">12/12</span>
+          </div>
+          <div id="hud-weapon-slot-SHOTGUN" class="weapon-slot locked" data-key="2">
+            <span class="weapon-slot-key">2</span>
+            <span class="weapon-slot-name">ESCPTA</span>
+            <span class="weapon-slot-ammo">8/8</span>
+          </div>
+          <div id="hud-weapon-slot-RAILGUN" class="weapon-slot locked" data-key="3">
+            <span class="weapon-slot-key">3</span>
+            <span class="weapon-slot-name">RIEL</span>
+            <span class="weapon-slot-ammo">6/6</span>
+          </div>
+        </div>
+
+        <div id="hud-overdrive-box" class="hud-tactical-pill overdrive hidden">
+          <span id="hud-overdrive-label">⚡ SOBRECARGA</span>
+          <div class="mini-track">
+            <div id="hud-overdrive-fill" class="mini-fill amber"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANTALLA 1: MENÚ PRINCIPAL -->
+    <div id="screen-menu" class="overlay-screen">
+      <div class="modal-card">
+        <div class="game-badge">SISTEMA TÁCTICO DE CONTENCIÓN // v1.1</div>
+        <h1 class="game-title">DEAD GRID // ARENA</h1>
+        <p class="game-subtitle">Sobrevive a las oleadas infectadas, mejora tu armamento y domina el perímetro.</p>
+
+        <div class="difficulty-group">
+          <span class="section-label">SELECCIONA NIVEL DE AMENAZA</span>
+          <div class="diff-buttons">
+            <button type="button" class="diff-btn active" data-diff="NORMAL">
+              <strong>NORMAL</strong>
+              <small>Equilibrio táctico estándar</small>
+            </button>
+            <button type="button" class="diff-btn" data-diff="HARD">
+              <strong>DIFÍCIL</strong>
+              <small>Zombis: +35% Vida y +18% Velocidad · +20% Botín</small>
+            </button>
+          </div>
+        </div>
+
+        <div id="menu-records" class="menu-records">
+          <span class="section-label">RÉCORDS: <span id="menu-records-diff-label">NORMAL</span></span>
+          <div class="records-grid">
+            <div class="record-pill">
+              <span class="record-label">Mejor Oleada</span>
+              <span id="menu-record-wave" class="record-value">0</span>
+            </div>
+            <div class="record-pill">
+              <span class="record-label">Puntuación Máxima</span>
+              <span id="menu-record-score" class="record-value">0</span>
+            </div>
+            <div class="record-pill">
+              <span class="record-label">Bajas Totales</span>
+              <span id="menu-record-kills" class="record-value">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-item">
+            <span class="kbd">WASD / FLECHAS</span>
+            <span class="control-desc">Moverse</span>
+          </div>
+          <div class="control-item">
+            <span class="kbd">RATÓN</span>
+            <span class="control-desc">Apuntar</span>
+          </div>
+          <div class="control-item">
+            <span class="kbd">CLIC IZQUIERDO</span>
+            <span class="control-desc">Mantener para disparo automático</span>
+          </div>
+          <div class="control-item">
+            <span class="kbd">TECLA R</span>
+            <span class="control-desc">Recargar</span>
+          </div>
+          <div class="control-item">
+            <span class="kbd">ESPACIO / SHIFT</span>
+            <span class="control-desc">Dash táctico</span>
+          </div>
+          <div class="control-item">
+            <span class="kbd">P / ESC</span>
+            <span class="control-desc">Pausar</span>
+          </div>
+          <div class="control-item">
+            <span class="kbd">TECLA M</span>
+            <span class="control-desc">Silenciar</span>
+          </div>
+          <div class="control-item">
+            <span class="kbd">1 / 2 / 3</span>
+            <span class="control-desc">Cambiar arma</span>
+          </div>
+          <div class="control-item">
+            <span class="kbd">RUEDA RATÓN</span>
+            <span class="control-desc">Ciclar arma desbloqueada</span>
+          </div>
+        </div>
+
+        <button type="button" id="btn-start-game" class="btn-primary">INICIAR PARTIDA</button>
+      </div>
+    </div>
+
+    <!-- PANTALLA 2: TIENDA ENTRE OLEADAS -->
+    <div id="screen-shop" class="overlay-screen hidden">
+      <div class="modal-card shop-modal">
+        <div class="shop-header">
+          <div class="shop-title-block">
+            <h2>SUMINISTROS // ENTRE OLEADAS</h2>
+            <p id="shop-wave-subtitle">Oleada 1 completada. Prepárate para la Oleada 2.</p>
+          </div>
+          <div class="shop-wallet">
+            <span>🪙</span>
+            <span id="shop-coins-display">0</span>
+          </div>
+        </div>
+
+        <div id="shop-stats-strip" class="shop-stats-strip"></div>
+
+        <div class="shop-category-title"><span>⚔</span> ARSENAL</div>
+        <div id="shop-arsenal-grid" class="upgrades-grid"></div>
+
+        <div class="shop-category-title"><span>⚙</span> MEJORAS DE ESTADÍSTICAS BASE</div>
+        <div id="shop-stats-grid" class="upgrades-grid"></div>
+
+        <div class="shop-category-title perks"><span>★</span> MÓDULOS DE ARMAMENTO Y PERKS ESPECIALES</div>
+        <div id="shop-perks-grid" class="upgrades-grid"></div>
+
+        <button type="button" id="btn-next-wave" class="btn-primary">SIGUIENTE OLEADA →</button>
+      </div>
+    </div>
+
+    <!-- PANTALLA 3: MENÚ DE PAUSA -->
+    <div id="screen-pause" class="overlay-screen hidden">
+      <div class="modal-card" style="max-width: 560px;">
+        <div class="game-badge">SIMULACIÓN EN ESPERA</div>
+        <h2 class="game-title" style="font-size: 32px;">JUEGO PAUSADO</h2>
+        <p class="game-subtitle">El perímetro está congelado. Elige una acción para continuar.</p>
+        <div class="btn-row">
+          <button type="button" id="btn-resume" class="btn-primary">CONTINUAR</button>
+          <button type="button" id="btn-pause-restart" class="btn-secondary">REINICIAR PARTIDA</button>
+          <button type="button" id="btn-pause-menu" class="btn-secondary">MENÚ PRINCIPAL</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANTALLA 4: GAME OVER -->
+    <div id="screen-gameover" class="overlay-screen hidden">
+      <div class="modal-card" style="max-width: 760px;">
+        <div class="game-badge" style="color: var(--accent-red); border-color: rgba(255,71,87,0.45); background: rgba(255,71,87,0.14);">PERÍMETRO COMPROMETIDO</div>
+        <h2 class="game-title" style="font-size: 38px; color: var(--accent-red); text-shadow: 0 0 24px rgba(255,71,87,0.45);">GAME OVER</h2>
+        <p class="game-subtitle">Tu unidad ha caído ante la horda infectada.</p>
+
+        <div class="gameover-results">
+          <div class="go-results-main">
+            <div class="gameover-stats-grid">
+              <div class="go-stat-card">
+                <span class="go-stat-label">OLEADA ALCANZADA</span>
+                <span id="go-wave" class="go-stat-value">1</span>
+                <span id="go-wave-new" class="new-record-badge hidden">NUEVO RÉCORD</span>
+              </div>
+              <div class="go-stat-card">
+                <span class="go-stat-label">BAJAS TOTALES</span>
+                <span id="go-kills" class="go-stat-value">0</span>
+              </div>
+              <div class="go-stat-card">
+                <span class="go-stat-label">COMBO MÁXIMO</span>
+                <span id="go-max-combo" class="go-stat-value" style="color: var(--accent-amber);">x1.0</span>
+                <span id="go-combo-new" class="new-record-badge hidden">NUEVO RÉCORD</span>
+              </div>
+              <div class="go-stat-card">
+                <span class="go-stat-label">PUNTUACIÓN FINAL</span>
+                <span id="go-score" class="go-stat-value">0</span>
+                <span id="go-score-new" class="new-record-badge hidden">NUEVO RÉCORD</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="go-records-history" id="go-records-history">
+            <span class="section-label">RÉCORDS HISTÓRICOS (NORMAL)</span>
+            <div class="records-grid">
+              <div class="record-pill history">
+                <span class="record-label">Mejor Oleada</span>
+                <span id="go-record-wave" class="record-value">0</span>
+              </div>
+              <div class="record-pill history">
+                <span class="record-label">Puntuación Máxima</span>
+                <span id="go-record-score" class="record-value">0</span>
+              </div>
+              <div class="record-pill history">
+                <span class="record-label">Mejor Combo</span>
+                <span id="go-record-combo" class="record-value">x1.0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="btn-play-again" class="btn-primary">REINICIAR PARTIDA</button>
+          <button type="button" id="btn-gameover-menu" class="btn-secondary">MENÚ PRINCIPAL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
