@@ -132,78 +132,26 @@ export const AudioSystem = (() => {
       nGain.connect(_ctx.destination);
       noise.start(now);
       noise.stop(now + w.noise.gainDuration);
-    }
+  }
 
-    if (multiLevel >= 1 && weaponId === 'RIFLE') {
-      setTimeout(() => {
-        if (!_canPlay()) return;
-        const t = _ctx.currentTime;
-        const osc2 = _ctx.createOscillator();
-        const gain2 = _ctx.createGain();
-        osc2.type = 'sawtooth';
-        osc2.frequency.setValueAtTime(180, t);
-        osc2.frequency.exponentialRampToValueAtTime(40, t + 0.07);
-        gain2.gain.setValueAtTime(0.1, t);
-        gain2.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
-        osc2.connect(gain2);
-        gain2.connect(_ctx.destination);
-        osc2.start(t);
-        osc2.stop(t + 0.085);
-      }, 15);
-    }
+  if (multiLevel >= 1 && weaponId === 'RIFLE') {
+    setTimeout(() => {
+      if (!_canPlay()) return;
+      const t = _ctx.currentTime;
+      const osc2 = _ctx.createOscillator();
+      const gain2 = _ctx.createGain();
+      osc2.type = 'sawtooth';
+      osc2.frequency.setValueAtTime(180, t);
+      osc2.frequency.exponentialRampToValueAtTime(40, t + 0.07);
+      gain2.gain.setValueAtTime(0.1, t);
+      gain2.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+      osc2.connect(gain2);
+      gain2.connect(_ctx.destination);
+      osc2.start(t);
+      osc2.stop(t + 0.085);
+    }, 15);
   }
-  RIFLE: {
-    oscType: 'sawtooth',
-    baseFreq: 170,
-    endFreq: 38,
-    freqDuration: 0.085,
-    gainStart: 0.18,
-    gainDuration: 0.09,
-    noise: {
-      filterType: 'bandpass',
-      freqStart: 1400,
-      freqEnd: 800,
-      freqDuration: 0.075,
-      q: 1.1,
-      gainStart: 0.16,
-      gainDuration: 0.075
-    }
-  },
-  SHOTGUN: {
-    oscType: 'sawtooth',
-    baseFreq: 90,
-    endFreq: 28,
-    freqDuration: 0.12,
-    gainStart: 0.28,
-    gainDuration: 0.14,
-    noise: {
-      filterType: 'lowpass',
-      freqStart: 600,
-      freqEnd: 80,
-      freqDuration: 0.15,
-      q: 0.8,
-      gainStart: 0.35,
-      gainDuration: 0.16
-    }
-  },
-  RAILGUN: {
-    oscType: 'square',
-    baseFreq: 440,
-    endFreq: 2200,
-    freqDuration: 0.06,
-    gainStart: 0.22,
-    gainDuration: 0.08,
-    noise: {
-      filterType: 'highpass',
-      freqStart: 2000,
-      freqEnd: 4000,
-      freqDuration: 0.07,
-      q: 2.5,
-      gainStart: 0.18,
-      gainDuration: 0.08
-    }
-  }
-};
+}
 
   function playWeaponSwitch() {
     if (!_canPlay()) return;
